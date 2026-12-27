@@ -19,18 +19,19 @@ Traffic-Vehicle-Classification/
 Project structure 
 
 
+# Data Audit
 
 
-
-#  what does audit.py to do?
+##  what does audit.py to do?
 audit figure out image number of each class in train,test....
 
-
+classes are balanced   but motavazen doesn't 
+because we still don't check bad or fraud image and duplicates 
 ========================================
-Split: train                                                            داده ها هر کلاس باهم برابر است پس کلاس ها balance هستند 
-========================================               اما ممکنه داده هنوز نامتوزان باشه چون ما تصاویر خراب رو بررسی نکردیم 
+Split: train                                                         
+========================================    
 ambulance : 50
-autobus : 50                                            یا تصاویر تکراری  
+autobus : 50                                             
 kamyun : 50
 kamyunet : 50
 minibus : 50
@@ -68,3 +69,22 @@ taxi : 50
 vanet : 50
 ----------------------------------------
 Total: 450
+
+
+
+
+# Data Integrity Check
+All images in the three dataset splits were checked using the Python Pillow library.
+
+The Image.open() and Image.verify() methods were used to verify that image files could be opened and
+ that their internal ((structure)) was 
+Checking: train
+Healthy images: 400
+Corrupted images:  0
+Checking: test
+Healthy images: 400
+Corrupted images: 0
+Checking: unclean
+Healthy images: 450
+Corrupted images: 0
+All 1,250 image files passed the integrity check. No corrupted images were detected, so no files needed to be removed at this stage.
