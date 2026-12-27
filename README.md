@@ -101,3 +101,35 @@ The dataset contains images with different resolutions and aspect ratios. Since 
 All images will be resized to **224 × 224 pixels** before being fed into the models.
 
 The original image files will remain unchanged.
+
+
+
+
+
+### Preventing dataleakage
+
+sopuse we have two image these are same in trian and test 
+this leads to data leakage 
+## how do we preventing of this?
+
+Let’s compare all the images across the three folders to see if any image is an exact duplicate.
+we create hash each image   ((shenase aks)) compare hash ---> shenase
+
+
+### Duplicate Image Detection
+
+Duplicate images were detected using the SHA-256 hashing algorithm.
+
+The pixel data of each image was extracted and hashed. Images with identical hash values were considered exact duplicates.
+
+**Results:**
+- Train: No exact duplicates detected.
+- Test: No exact duplicates detected.
+- Unclean: No exact duplicates detected.
+- Cross-split duplicates: None detected.
+
+**Conclusion:**
+
+No exact duplicate images were found across the three dataset splits. Therefore, no images needed to be removed due to exact duplication.
+
+Note: This method detects exact pixel-level duplicates and does not identify visually similar images with different resolutions, crops, or modifications.
