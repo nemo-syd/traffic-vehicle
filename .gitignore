@@ -1,0 +1,26 @@
+
+# Dataset
+dataset/
+datasetv2_TrainUclean-2/
+kamyun/
+kamyunet/
+test0/
+test1/
+test1_2/
+test2/
+test3/
+test4/
+traffic-vehicle/
+
+# Dataset archives
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# Model checkpoints
+models/
+*.pth
+*.pt
+*.ckpt
