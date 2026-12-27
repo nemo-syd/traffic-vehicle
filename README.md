@@ -133,3 +133,73 @@ The pixel data of each image was extracted and hashed. Images with identical has
 No exact duplicate images were found across the three dataset splits. Therefore, no images needed to be removed due to exact duplication.
 
 Note: This method detects exact pixel-level duplicates and does not identify visually similar images with different resolutions, crops, or modifications.
+
+
+
+### Image Format Analysis
+
+The image formats were inspected using the Python Pillow library.
+
+**Results:**
+
+| Dataset Split | Image Format |
+|---|---|
+| Train | JPEG |
+| Test | JPEG |
+| Unclean | JPEG |
+
+**Conclusion:**
+
+All 1,250 images across the three dataset splits are stored in JPEG format. No other image formats were detected.
+
+
+Now arter that we have to see  image with smallsize exist in dataset or not 
+
+### Small Image Detection
+
+Images with a width or height smaller than 100 pixels were considered potentially too small for further analysis.
+
+**Results:**
+
+| Dataset Split | Small Images |
+|---|---:|
+| Train | 0 |
+| Test | 0 |
+| Unclean | 0 |
+| **Total** | **0** |
+
+**Conclusion:**
+
+No images with a width or height below 100 pixels were detected in the dataset.
+
+
+Now arter that we have to check Unusual Image Dimensions
+
+This review is important because, during resizing, images might become stretched or appear unusual, which could affect the ((quality)) and aspect ratio of the vehicle.
+
+#    AspectRatio = Width / Hight 
+threshold-->   ( aspectratio > 2 and aspectratio < 0.5)    ((Unusual))  
+
+
+### Aspect Ratio Analysis
+
+The aspect ratio of each image was calculated using:
+
+`Aspect Ratio = Width / Height`
+
+Images with an aspect ratio below 0.5 or above 2.0 were flagged for further inspection.
+
+**Results:**
+
+| Dataset Split | Unusual Images |
+|---|---:|
+| Train | 2 |
+| Test | 1 |
+| Unclean | 1 |
+| **Total** | **4** |
+
+All four flagged images belong to the `ambulance` class and have unusually tall dimensions.
+
+**Conclusion:**
+
+Four images were flagged for visual inspection. These images were not automatically removed because unusual aspect ratios do not necessarily indicate corrupted or invalid images.
