@@ -28,9 +28,9 @@ for split in splits:
 
                     image = image.convert("RGB") #3 channel
 
-                    image_content = image.tobytes()  # extract imagepixcel to binary(bytes)
+                    image_data = str(image.size).encode() + image.tobytes()  # extract imagepixcel to binary(bytes) and we want same size same information
 
-                    image_hash = hashlib.sha256(image_content).hexdigest()     #create Hash with information of image 
+                    image_hash = hashlib.sha256(image_data).hexdigest()     #create Hash with information of image 
 
 
 
@@ -38,21 +38,44 @@ for split in splits:
 
                     if image_hash not in image_hashes:
                         image_hashes[image_hash] = []              # if two images have same hash ,path both of them save in one list
-                        image_hashes[image_hash].append(image_info)
+                    image_hashes[image_hash].append(image_info)
 
 
 
 duplicate_count = 0
+ 
+  # Find duplicate groups
 
-for image_hash in image_hashes:                 # if number of path in image hash more than 1 means many image same information
+duplicate_count = 0
 
-    if len(image_hashes[image_hash]) > 1:
+conflict_count = 0     #same image different class(label)
+
+for image_hash in image_hashes:
+
+    if len(image_hashes[image_hash]) > 1:                   # if number of path in image hash more than 1 means many image same information
 
         duplicate_count += 1
 
         print("\nDuplicate group:")
 
-        for image in image_hashes[image_hash]:
-                                print(image)
+        labels = []
+
+        for image_path in image_hashes[image_hash]:
+
+            print(image_path)
+
+            image_class = Path(image_path).parent.name   #return folder that file exist in name its folder
+
+            if image_class not in labels:
+                labels.append(image_class)
+
+        if len(labels) > 1:
+
+            conflict_count += 1
+
+            print("LABEL CONFLICT:", labels)
+
 
 print("\nTotal duplicate groups:", duplicate_count)
+
+print("Total label conflicts:", conflict_count)
