@@ -81,10 +81,23 @@ The Image.open() and Image.verify() methods were used to verify that image files
 Checking: train
 Healthy images: 400
 Corrupted images:  0
+
 Checking: test
 Healthy images: 400
 Corrupted images: 0
+
 Checking: unclean
 Healthy images: 450
 Corrupted images: 0
 All 1,250 image files passed the integrity check. No corrupted images were detected, so no files needed to be removed at this stage.
+
+
+### Image Dimension Analysis
+
+The image dimensions were inspected across all three dataset splits.
+
+The dataset contains images with different resolutions and aspect ratios. Since CNN models require consistent input dimensions when processing images in batches, resizing will be applied during preprocessing.
+
+All images will be resized to **224 × 224 pixels** before being fed into the models.
+
+The original image files will remain unchanged.
