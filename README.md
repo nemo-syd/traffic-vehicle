@@ -116,24 +116,54 @@ Let’s compare all the images across the three folders to see if any image is a
 we create hash each image   ((shenase aks)) compare hash ---> shenase
 
 
-### Duplicate Image Detection
+### Duplicate Detection and Label Conflict Analysis
 
-Duplicate images were detected using the SHA-256 hashing algorithm.
+Duplicate images were detected across the `train`, `test`, and `unclean` splits using the SHA-256 hashing algorithm.
 
-The pixel data of each image was extracted and hashed. Images with identical hash values were considered exact duplicates.
+Before calculating the hash, each image was converted to RGB format. Its dimensions and pixel data were then combined and passed to SHA-256.
+
+This method identifies images with exactly identical decoded pixel content and dimensions, even if they have different file paths.
 
 **Results:**
-- Train: No exact duplicates detected.
-- Test: No exact duplicates detected.
-- Unclean: No exact duplicates detected.
-- Cross-split duplicates: None detected.
+
+| Duplicate Location | Number of Duplicate Groups |
+|---|---:|
+| Train – Unclean | 16 |
+| Test – Unclean | 8 |
+| Train – Test | 0 |
+| **Total** | **24** |
+
+Out of the 24 duplicate groups:
+- 23 groups have consistent class labels.
+- 1 group contains a label conflict.
+
+**Label Conflict:**
+
+The following image was found in two different class folders:
+
+```text
+dataset/train/vanet/214844236.jpg
+dataset/unclean/neysan/214844236.jpg
+```
+
+The same image is labeled as `vanet` in the training set and `neysan` in the unclean set.
+
+This indicates an inconsistent class label for an identical image.
+
+**Additional Observations:**
+
+- 16 duplicate groups were found between `train` and `unclean`.
+- 8 duplicate groups were found between `test` and `unclean`.
+- No exact duplicate groups were detected directly between `train` and `test`.
+- The `unclean` split was not merged into the training set.
 
 **Conclusion:**
 
-No exact duplicate images were found across the three dataset splits. Therefore, no images needed to be removed due to exact duplication.
+A total of 24 exact duplicate groups were identified across the dataset splits. One of these groups contains a label conflict between `vanet` and `neysan`.
 
-Note: This method detects exact pixel-level duplicates and does not identify visually similar images with different resolutions, crops, or modifications.
+The duplicate findings were documented for further data cleaning. No images were automatically deleted during this analysis.
 
+The `unclean` split will remain separate from the training data to prevent unintended data leakage and preserve the original evaluation protocol.
 
 
 ### Image Format Analysis
@@ -203,3 +233,63 @@ All four flagged images belong to the `ambulance` class and have unusually tall 
 **Conclusion:**
 
 Four images were flagged for visual inspection. These images were not automatically removed because unusual aspect ratios do not necessarily indicate corrupted or invalid images.
+
+
+
+### Class Distribution Analysis
+
+The number of images in each class was counted across all three dataset splits.
+
+**Results:**
+
+- Train: 8 classes, 50 images per class (400 images).
+- Test: 8 classes, 50 images per class (400 images).
+- Unclean: 9 classes, 50 images per class (450 images).
+
+The `unclean` split contains an additional class named `neysan`.
+
+**Conclusion:**
+
+All classes have an equal number of images within each split. Therefore, the dataset is balanced in terms of class distribution.
+
+
+
+
+
+## Before cleaning the dataset, we need to visually inspect the four images identified during the aspect ratio stage.
+
+
+
+### Visual Inspection of Unusual Aspect Ratios
+
+Four images were flagged during aspect ratio analysis because their aspect ratios were below 0.5.
+
+All four images were visually inspected.
+
+**Results:**
+- All four images belong to the `ambulance` class.
+- All images contain valid ambulance photographs.
+- No visual corruption or significant cropping was detected.
+
+**Conclusion:**
+
+All four images were retained in the dataset. No images were removed based on aspect ratio analysis.
+
+
+
+## Data Audit and Cleaning
+
+1. Counted the number of images in each dataset split and class.
+2. Checked all images for corrupted or unreadable files using Pillow.
+3. Inspected the image formats across all dataset splits.
+4. Analyzed image dimensions to identify different resolutions.
+5. Detected images smaller than 100 × 100 pixels.
+6. Identified images with unusual aspect ratios.
+7. Visually inspected the four images with unusual aspect ratios and confirmed that they were valid.
+8. Analyzed class distribution and confirmed that all classes had equal numbers of images.
+9. Detected duplicate images across Train, Test, and Unclean using SHA-256 hashing.
+10. Identified one label conflict between the `vanet` and `neysan` classes.
+11. Created a separate cleaned dataset without modifying the original dataset.
+12. Excluded 24 duplicate images from the Unclean split.
+13. Preserved 400 Train images, 400 Test images, and 426 Unclean images.
+14. Prepared a visualization of 12 randomly selected labeled images from the cleaned training dataset.

@@ -11,7 +11,7 @@ test2/
 test3/
 test4/
 traffic-vehicle/
-
+dataset_cleaned/
 # Dataset archives
 *.zip
 
