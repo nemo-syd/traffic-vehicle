@@ -293,3 +293,61 @@ All four images were retained in the dataset. No images were removed based on as
 12. Excluded 24 duplicate images from the Unclean split.
 13. Preserved 400 Train images, 400 Test images, and 426 Unclean images.
 14. Prepared a visualization of 12 randomly selected labeled images from the cleaned training dataset.
+15. Analyzed image-size distribution across the cleaned dataset (Train, Test, and Unclean) and identified 787 unique image dimensions, confirming significant variation in image resolutions. Image resizing will be applied during preprocessing to ensure consistent input dimensions for the CNN models.
+
+
+
+
+
+
+
+
+
+
+
+## CNN Baseline
+
+### Model Configuration
+
+- Architecture: SimpleCNN
+- Input Size: 256 × 256
+- Convolutional Blocks: 2
+- Optimizer: Adam
+- Learning Rate: 0.001
+- Loss: CrossEntropyLoss
+- Batch Size: 32
+- Epochs: 10
+- Seed: 42
+
+### Epoch-by-Epoch Results
+
+| Epoch | Train Loss | Train Acc | Val Loss | Val Acc | Macro P | Macro R | Macro F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 4.076 | 16.2% | 2.120 | 11.2% | 1.5% | 11.2% | 2.7% |
+| 2 | 1.758 | 47.2% | 1.757 | 35.0% | 39.8% | 35.0% | 31.9% |
+| 3 | 1.269 | 60.0% | 1.443 | 46.2% | 43.7% | 46.2% | 43.9% |
+| 4 | 0.817 | 74.1% | 1.379 | 55.0% | 66.1% | 55.0% | 51.1% |
+| 5 | 0.447 | 87.5% | 1.190 | 58.8% | 67.0% | 58.8% | 59.0% |
+| 6 | 0.211 | 95.9% | 1.118 | 61.3% | 60.1% | 61.3% | 60.4% |
+| 7 | 0.081 | 99.4% | 1.192 | 60.0% | 62.9% | 60.0% | 61.0% |
+| 8 | 0.036 | 100.0% | 1.190 | 60.0% | 60.4% | 60.0% | 59.1% |
+| 9 | 0.016 | 100.0% | 1.269 | 60.0% | 61.4% | 60.0% | 59.5% |
+| 10 | 0.009 | 100.0% | 1.286 | 62.5% | 65.4% | 62.5% | 62.8% |
+
+### Best Validation Results
+
+- Best Validation Accuracy: 62.5% (Epoch 10)
+- Best Macro Precision: 67.0% (Epoch 5)
+- Best Macro Recall: 62.5% (Epoch 10)
+- Best Macro F1: 62.8% (Epoch 10)
+- Lowest Validation Loss: 1.118 (Epoch 6)
+
+### Overfitting Analysis
+
+The model achieved 100% training accuracy, while validation accuracy remained at 62.5%.
+
+Training loss continuously decreased, reaching 0.009. However, validation loss reached its minimum at Epoch 6 and increased afterward.
+
+These results indicate clear signs of overfitting. A possible explanation is the high number of trainable parameters relative to the available training data, particularly in the fully connected layer.
+
+This CNN will serve as the baseline for subsequent controlled experiments.
