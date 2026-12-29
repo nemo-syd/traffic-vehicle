@@ -351,3 +351,103 @@ Training loss continuously decreased, reaching 0.009. However, validation loss r
 These results indicate clear signs of overfitting. A possible explanation is the high number of trainable parameters relative to the available training data, particularly in the fully connected layer.
 
 This CNN will serve as the baseline for subsequent controlled experiments.
+
+
+
+
+## 2. Experiment 1: Effect of Data Augmentation
+
+The second experiment investigated whether data augmentation could improve generalization and reduce overfitting.
+
+The CNN architecture and training configuration remained unchanged. The only intended change was applying augmentation to training images.
+
+### Augmentation Transformations
+
+The following transformations were applied only to training images:
+
+- Resize(256, 256)
+- RandomHorizontalFlip(p=0.5)
+- RandomRotation(degrees=10)
+- ToTensor()
+- Normalize(mean=0.5, std=0.5)
+
+Validation, test, and unclean images were not augmented. The original stratified 80/20 train-validation split was preserved.
+
+### Training Configuration
+
+| Parameter | Value |
+|---|---|
+| Optimizer | Adam |
+| Learning Rate | 0.001 |
+| Loss Function | CrossEntropyLoss |
+| Batch Size | 32 |
+| Epochs | 10 |
+| Random Seed | 42 |
+| Image Size | 256 × 256 |
+
+### Augmentation Results
+
+| Epoch | Train Loss | Train Acc | Val Loss | Val Acc | Macro P | Macro R | Macro F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 5.589 | 15.0% | 2.815 | 37.5% | 31.1% | 37.5% | 31.9% |
+| 2 | 2.091 | 37.2% | 1.872 | 36.2% | 27.4% | 36.3% | 29.1% |
+| 3 | 1.528 | 47.5% | 1.484 | 50.0% | 56.1% | 50.0% | 48.0% |
+| 4 | 1.286 | 54.4% | 1.359 | 56.2% | 57.5% | 56.2% | 55.4% |
+| 5 | 1.069 | 63.4% | 1.319 | 60.0% | 60.1% | 60.0% | 57.9% |
+| 6 | 0.970 | 67.2% | 1.254 | 62.5% | 66.5% | 62.5% | 60.9% |
+| 7 | 0.791 | 72.8% | 1.175 | 61.3% | 61.8% | 61.3% | 60.0% |
+| 8 | 0.647 | 80.9% | 1.152 | 60.0% | 60.8% | 60.0% | 58.2% |
+| 9 | 0.539 | 82.8% | 1.070 | 65.0% | 66.0% | 65.0% | 63.6% |
+| 10 | 0.459 | 85.3% | 1.130 | 60.0% | 60.9% | 60.0% | 59.2% |
+
+### Analysis
+
+The best validation performance was achieved at Epoch 9:
+
+- Best Validation Accuracy: 65%
+- Best Validation Macro-F1: 63.6%
+- Best Validation Precision: 66.0%
+- Best Validation Recall: 65%
+- Lowest Validation Loss: 1.070
+
+Training accuracy reached 85.3% by Epoch 10, while validation accuracy fluctuated and decreased after Epoch 9.
+
+This indicates that overfitting still exists, but the model shows better generalization compared with the baseline.
+
+---
+
+## 3. Baseline vs. Augmentation Comparison
+
+### Best Validation Metrics
+
+| Metric | Baseline | Augmentation |
+|---|---:|---:|
+| Best Val Accuracy | 62.5% | **65.0%** |
+| Best Val Macro-F1 | 62.8% | **63.6%** |
+| Best Val Precision | 67.0% | 66.0% |
+| Best Val Recall | 62.5% | **65.0%** |
+| Lowest Val Loss | 1.118 | **1.070** |
+
+### Overfitting Comparison
+
+| Metric | Baseline (Epoch 10) | Augmentation (Epoch 9) |
+|---|---:|---:|
+| Train Accuracy | 100.0% | 82.8% |
+| Validation Accuracy | 62.5% | 65.0% |
+| Accuracy Gap | 37.5 pp | 17.8 pp |
+
+The accuracy gap decreased considerably after applying augmentation. This suggests that augmentation helped reduce overfitting.
+
+However, training accuracy in the two experiments was measured on different inputs: original images in the baseline and augmented images in the second experiment. Therefore, this gap comparison should be interpreted with caution.
+
+### Conclusion
+
+Data augmentation improved the model's validation accuracy from 62.5% to 65% and Macro-F1 from 62.8% to 63.6%.
+
+It also reduced the difference between training and validation accuracy, suggesting improved generalization.
+
+Although overfitting was not completely eliminated, the results show that data augmentation had a positive effect on the SimpleCNN model.
+
+The best checkpoint for this experiment was obtained at Epoch 9.
+
+The next experiments will investigate the remaining regularization and model configuration factors while keeping the experimental comparisons controlled.

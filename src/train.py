@@ -72,7 +72,10 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
     return average_loss, accuracy, macro_precision, macro_recall, macro_f1    
 
 # Create the model
-model = SimpleCNN().to(device)
+model = SimpleCNN().to(device)                 #model = SimpleCNN().to(device)
+                                                   # model.load_state_dict(
+                                                        # torch.load("best_model.pth", map_location=device)
+                                                    # if we want to use weight prettain but no we don't wan it because we would compare aug with no aug farely 
 
 # Define loss function
 criterion = nn.CrossEntropyLoss()
@@ -143,4 +146,4 @@ for epoch in range(EPOCHS):
 model.load_state_dict(best_model_state) #At the end of the training, this line loads the best saved weights back into the model.
 
 
-torch.save(best_model_state, "best_chechpoints.pth")  #Save the best checkpoint by a validation metric.
+torch.save(best_model_state, "best_chechpoints_withaug.pth")  #Save the best checkpoint by a validation metric.
