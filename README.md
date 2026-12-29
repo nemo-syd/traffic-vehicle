@@ -610,3 +610,30 @@ Both models showed signs of overfitting, as training accuracy continued to incre
 
 
 Both experiments use AdamW as the optimizer. The weight_decay=0 setting serves as the control experiment, while weight_decay=1e-4 is used to evaluate the effect of Weight Decay. Using the same optimizer ensures that only the Weight Decay value changes, making the comparison fair.
+
+
+
+## 5. Weight Decay Comparison: 0 vs. 1e-4
+
+Both experiments used AdamW with identical model architecture, seed, data split, and training settings. The `weight_decay=0` experiment was used as the control to isolate the effect of Weight Decay.
+
+### Results
+
+| Epoch | Train Loss (WD=0) | Train Loss (WD=1e-4) | Val Loss (WD=0) | Val Loss (WD=1e-4) | Val Acc (Both) | Macro F1 (Both) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 4.076 | 4.076 | 2.120 | 2.120 | 11.2% | 2.7% |
+| 2 | 1.758 | 1.758 | 1.757 | 1.757 | 35.0% | 31.9% |
+| 3 | 1.269 | 1.269 | 1.443 | 1.443 | 46.2% | 43.9% |
+| 4 | 0.817 | 0.817 | 1.379 | 1.378 | 55.0% | 51.1% |
+| 5 | 0.447 | 0.447 | 1.190 | 1.190 | 58.8% | 59.0% |
+| 6 | 0.211 | 0.210 | 1.118 | 1.118 | 61.3% | 60.4% |
+| 7 | 0.081 | 0.080 | 1.192 | 1.192 | 60.0% | 61.0% |
+| 8 | 0.036 | 0.036 | 1.190 | 1.189 | 60.0% | 59.1% |
+| 9 | 0.016 | 0.016 | 1.269 | 1.269 | 60.0% | 59.5% |
+| 10 | 0.009 | 0.009 | 1.286 | 1.286 | 62.5% | 62.8% |
+
+### Conclusion
+
+The two experiments produced nearly identical results. Weight Decay with `1e-4` did not lead to a noticeable improvement in validation performance compared with `weight_decay=0`.
+
+The best validation accuracy and macro F1 remained 62.5% and 62.8%, respectively. Therefore, this Weight Decay value had a negligible effect on the model's performance in this experiment.
