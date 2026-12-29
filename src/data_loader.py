@@ -34,17 +34,17 @@ transform = transforms.Compose([
 
 ])
 
-transform_train = transforms.Compose([
-    transforms.Resize((256,256)),
-    transforms.RandomHorizontalFlip(p=0.5),
-    transforms.RandomRotation(degrees=10),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        mean=(0.5, 0.5, 0.5),
-        std=(0.5, 0.5,0.5)
-)
+# transform_train = transforms.Compose([
+#     transforms.Resize((256,256)),
+#     transforms.RandomHorizontalFlip(p=0.5),
+#     transforms.RandomRotation(degrees=10),
+#     transforms.ToTensor(),
+#     transforms.Normalize(
+#         mean=(0.5, 0.5, 0.5),
+#         std=(0.5, 0.5,0.5)
+# )
 
-])
+# ])
 
 
 
@@ -52,12 +52,9 @@ transform_train = transforms.Compose([
 # are arranged within it in a specific order, and each image is assigned a number or index.
 train_dataset = datasets.ImageFolder(
     DATA_ROOT/"train",
-    transform = transform_train
-)
-valid_dataset = datasets.ImageFolder(
-    DATA_ROOT/"train",
     transform = transform
 )
+
 
 test_dataset = datasets.ImageFolder(
     DATA_ROOT/"test",
@@ -66,8 +63,8 @@ test_dataset = datasets.ImageFolder(
 
 
 assert train_dataset.class_to_idx == test_dataset.class_to_idx
-assert valid_dataset.class_to_idx == test_dataset.class_to_idx
-assert train_dataset.samples == valid_dataset.samples
+# assert valid_dataset.class_to_idx == test_dataset.class_to_idx
+# assert train_dataset.samples == valid_dataset.samples
 
 
 
@@ -87,7 +84,7 @@ train_indices, val_indices = train_test_split(
 # Create Train and Validation datasets
 
 train_subset = Subset(train_dataset, train_indices) # from train_dataset return indoces and put in trainsubset
-val_subset = Subset(valid_dataset, val_indices)
+val_subset = Subset(train_dataset, val_indices)
 
 
 # Load Unclean dataset separately
