@@ -81,8 +81,16 @@ model = SimpleCNN().to(device)                 #model = SimpleCNN().to(device)
 criterion = nn.CrossEntropyLoss()
 
 # Define optimizer
-optimizer = optim.Adam(model.parameters(), lr=0.001)
+optimizer = optim.Adam(model.parameters(), lr=0.001) #This parameter helps prevent the model weights from becoming too large. for adamw
 
+
+
+scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+optimizer,
+mode = "min",
+factor=0.5,
+patience=2
+)
 # Number of epochs
 EPOCHS = 10
 
@@ -95,7 +103,8 @@ history = {
     "val_accuracy": [],
     "val_precision": [],
     "val_recall": [],
-    "val_f1": []
+    "val_f1": [],
+    "learning_rate": []
 }
 
 best_val_accuracy = -1.0    # why do we start at -1? because accuracy always between 0 and 1 so first result obvisoly better than -1
@@ -117,8 +126,18 @@ for epoch in range(EPOCHS):
         val_loader,
         criterion,
         device
-    )
+        )
+    # 1. Get the learning rate used in this epoch
+    current_lr = optimizer.param_groups[0]["lr"]
 
+    # 2. Save it in history
+    history["learning_rate"].append(current_lr)
+
+    # 3. Let scheduler decide whether to change LR
+    scheduler.step(val_loss)    
+    
+    
+    
     history["train_loss"].append(train_loss)
     history["val_loss"].append(val_loss)
     history["val_precision"].append(val_precision)
@@ -130,7 +149,8 @@ for epoch in range(EPOCHS):
 
         best_val_accuracy = val_accuracy     
 
-        best_model_state = copy.deepcopy(model.state_dict())  
+        best_model_state = copy.deepcopy(model.state_dict())
+
     print(
         f"Epoch {epoch + 1:02d}/{EPOCHS} | "
         f"Train Loss: {train_loss:.3f} | "
@@ -139,11 +159,12 @@ for epoch in range(EPOCHS):
         f"Val Accuracy: {val_accuracy:.1%} | "
         f"Val F1: {val_f1:.1%} | "
         f"Val Precision: {val_precision:.1%} | "
-        f"Val Recall: {val_recall:.1%}"
+        f"Val Recall: {val_recall:.1%} | "
+        f"lr {current_lr:.5f}"
     )
 
 
 model.load_state_dict(best_model_state) #At the end of the training, this line loads the best saved weights back into the model.
 
 
-torch.save(best_model_state, "best_chechpoints_withaug.pth")  #Save the best checkpoint by a validation metric.
+torch.save(best_model_state, "best_chechpoints_lr.pth")  #Save the best checkpoint by a validation metric.
