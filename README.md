@@ -451,3 +451,95 @@ Although overfitting was not completely eliminated, the results show that data a
 The best checkpoint for this experiment was obtained at Epoch 9.
 
 The next experiments will investigate the remaining regularization and model configuration factors while keeping the experimental comparisons controlled.
+
+
+
+
+
+
+## 4. Dropout Experiments
+
+Both experiments were performed using the original dataset without Data Augmentation.
+
+### Dropout = 0.3
+
+| Epoch | Train Loss | Train Acc | Val Loss | Val Acc | Precision | Recall | F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3.596 | 19.7% | 2.086 | 20.0% | 32.0% | 20.0% | 15.6% |
+| 2 | 1.762 | 44.1% | 1.713 | 38.8% | 42.9% | 38.8% | 33.7% |
+| 3 | 1.248 | 61.9% | 1.425 | 55.0% | 59.0% | 55.0% | 55.3% |
+| 4 | 0.758 | 77.2% | 1.291 | 57.5% | 58.4% | 57.5% | 56.4% |
+| 5 | 0.418 | 87.5% | 1.313 | 58.8% | 60.0% | 58.7% | 58.1% |
+| 6 | 0.195 | 96.9% | 1.235 | 58.8% | 59.1% | 58.8% | 58.5% |
+| 7 | 0.080 | 99.1% | 1.296 | 57.5% | 60.2% | 57.5% | 57.8% |
+| 8 | 0.033 | 100.0% | 1.304 | 63.7% | 60.5% | 63.7% | 61.4% |
+| 9 | 0.017 | 100.0% | 1.382 | 61.3% | 63.2% | 61.3% | 61.2% |
+| 10 | 0.011 | 100.0% | 1.336 | 60.0% | 60.1% | 60.0% | 59.0% |
+
+**Best results:**
+- Best Validation Accuracy: 63.7% (Epoch 8)
+- Best Macro-F1: 61.4% (Epoch 8)
+- Best Macro Precision: 63.2% (Epoch 9)
+- Best Macro Recall: 63.7% (Epoch 8)
+- Lowest Validation Loss: 1.235 (Epoch 6)
+
+### Dropout = 0.5
+
+| Epoch | Train Loss | Train Acc | Val Loss | Val Acc | Precision | Recall | F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3.199 | 20.0% | 2.047 | 17.5% | 18.3% | 17.5% | 11.0% |
+| 2 | 1.730 | 45.0% | 1.660 | 41.2% | 39.7% | 41.2% | 38.0% |
+| 3 | 1.214 | 60.6% | 1.388 | 50.0% | 52.0% | 50.0% | 50.3% |
+| 4 | 0.742 | 76.2% | 1.295 | 53.8% | 57.0% | 53.8% | 54.5% |
+| 5 | 0.405 | 89.4% | 1.297 | 65.0% | 66.2% | 65.0% | 64.1% |
+| 6 | 0.212 | 96.6% | 1.271 | 55.0% | 59.4% | 55.0% | 56.3% |
+| 7 | 0.088 | 99.1% | 1.226 | 60.0% | 60.9% | 60.0% | 59.5% |
+| 8 | 0.041 | 100.0% | 1.305 | 58.8% | 59.3% | 58.7% | 58.5% |
+| 9 | 0.026 | 100.0% | 1.409 | 60.0% | 63.5% | 60.0% | 60.3% |
+| 10 | 0.011 | 100.0% | 1.330 | 60.0% | 60.8% | 60.0% | 59.4% |
+
+**Best results:**
+- Best Validation Accuracy: 65.0% (Epoch 5)
+- Best Macro-F1: 64.1% (Epoch 5)
+- Best Macro Precision: 66.2% (Epoch 5)
+- Best Macro Recall: 65.0% (Epoch 5)
+- Lowest Validation Loss: 1.226 (Epoch 7)
+
+### Comparison: Dropout 0.3 vs. Dropout 0.5
+
+| Metric | Dropout 0.3 | Dropout 0.5 | Better |
+|---|---:|---:|---|
+| Best Val Accuracy | 63.7% | 65.0% | 0.5 |
+| Best Macro-F1 | 61.4% | 64.1% | 0.5 |
+| Best Precision | 63.2% | 66.2% | 0.5 |
+| Best Recall | 63.7% | 65.0% | 0.5 |
+| Lowest Val Loss | 1.235 | 1.226 | 0.5 |
+
+**Analysis:**
+
+Dropout with p=0.5 performed better than p=0.3 across all reported best validation metrics. It achieved 65.0% validation accuracy and 64.1% Macro-F1 at Epoch 5.
+
+However, both models eventually reached 100% training accuracy, indicating that overfitting was not completely eliminated.
+
+Compared with the Data Augmentation experiment, Dropout 0.5 achieved the same best validation accuracy (65.0%), while Data Augmentation had a lower training accuracy at its best epoch (82.8%). This suggests that Data Augmentation helped control the gap between training and validation performance more effectively in these experiments.
+
+
+### Comparison of Dropout Experiments
+
+Three configurations were evaluated using the original dataset without Data Augmentation: Dropout p=0, p=0.3, and p=0.5.
+
+| Metric | p=0 (Baseline) | p=0.3 | p=0.5 |
+|---|---:|---:|---:|
+| Best Val Accuracy | 62.5% | 63.7% | **65.0%** |
+| Best Macro-F1 | 62.8% | 61.4% | **64.1%** |
+| Best Precision | **67.0%** | 63.2% | 66.2% |
+| Best Recall | 62.5% | 63.7% | **65.0%** |
+| Lowest Val Loss | **1.118** | 1.235 | 1.226 |
+
+**Analysis:**
+
+Dropout p=0.5 achieved the best validation accuracy, Macro-F1, and recall among the three configurations. It improved validation accuracy from 62.5% in the baseline model to 65.0%.
+
+Although p=0.3 provided a small improvement in validation accuracy, its Macro-F1 score was lower than the baseline. The p=0.5 configuration showed the strongest overall validation performance.
+
+However, the baseline achieved the lowest validation loss, and Dropout did not completely eliminate overfitting. Therefore, p=0.5 was the best configuration based on validation accuracy and Macro-F1, but not every metric improved.
