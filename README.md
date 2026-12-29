@@ -605,3 +605,8 @@ The results show that the overall performance of MaxPool and AvgPool is relative
 Both models showed signs of overfitting, as training accuracy continued to increase while validation performance fluctuated or decreased.
 
 **Conclusion:** Neither pooling method showed a clear overall advantage. MaxPool performed slightly better in terms of its best macro F1-score, while AvgPool achieved slightly better validation accuracy and loss. Therefore, the difference between the two methods was limited, and no decisive winner can be identified.
+
+
+
+
+Both experiments use AdamW as the optimizer. The weight_decay=0 setting serves as the control experiment, while weight_decay=1e-4 is used to evaluate the effect of Weight Decay. Using the same optimizer ensures that only the Weight Decay value changes, making the comparison fair.
