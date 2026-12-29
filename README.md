@@ -543,3 +543,65 @@ Dropout p=0.5 achieved the best validation accuracy, Macro-F1, and recall among 
 Although p=0.3 provided a small improvement in validation accuracy, its Macro-F1 score was lower than the baseline. The p=0.5 configuration showed the strongest overall validation performance.
 
 However, the baseline achieved the lowest validation loss, and Dropout did not completely eliminate overfitting. Therefore, p=0.5 was the best configuration based on validation accuracy and Macro-F1, but not every metric improved.
+
+
+
+
+
+
+
+## 4. Pooling Comparison: MaxPool vs. AvgPool
+
+In this experiment, MaxPool and AvgPool were compared while keeping the other training conditions unchanged. Both models were trained for 10 epochs using the same dataset split and training settings, without data augmentation or dropout.
+
+### 4.1 MaxPool Results
+
+| Epoch | Train Loss | Train Acc | Val Loss | Val Acc | Macro P | Macro R | Macro F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 4.076 | 16.2% | 2.120 | 11.2% | 1.5% | 11.2% | 2.7% |
+| 2 | 1.758 | 47.2% | 1.757 | 35.0% | 39.8% | 35.0% | 31.9% |
+| 3 | 1.269 | 60.0% | 1.443 | 46.2% | 43.7% | 46.2% | 43.9% |
+| 4 | 0.817 | 74.1% | 1.379 | 55.0% | 66.1% | 55.0% | 51.1% |
+| 5 | 0.447 | 87.5% | 1.190 | 58.8% | 67.0% | 58.8% | 59.0% |
+| 6 | 0.211 | 95.9% | 1.118 | 61.3% | 60.1% | 61.3% | 60.4% |
+| 7 | 0.081 | 99.4% | 1.192 | 60.0% | 62.9% | 60.0% | 61.0% |
+| 8 | 0.036 | 100.0% | 1.190 | 60.0% | 60.4% | 60.0% | 59.1% |
+| 9 | 0.016 | 100.0% | 1.269 | 60.0% | 61.4% | 60.0% | 59.5% |
+| 10 | 0.009 | 100.0% | 1.286 | 62.5% | 65.4% | 62.5% | 62.8% |
+
+### 4.2 AvgPool Results
+
+| Epoch | Train Loss | Train Acc | Val Loss | Val Acc | Macro P | Macro R | Macro F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3.424 | 20.6% | 2.025 | 21.2% | 36.1% | 21.3% | 17.7% |
+| 2 | 1.722 | 40.6% | 1.681 | 47.5% | 43.8% | 47.5% | 44.9% |
+| 3 | 1.241 | 59.7% | 1.363 | 55.0% | 56.9% | 55.0% | 53.0% |
+| 4 | 0.800 | 74.7% | 1.312 | 56.2% | 70.7% | 56.2% | 52.3% |
+| 5 | 0.513 | 83.8% | 1.102 | 61.3% | 60.3% | 61.3% | 60.2% |
+| 6 | 0.284 | 94.7% | 1.077 | 60.0% | 62.1% | 60.0% | 60.3% |
+| 7 | 0.131 | 98.4% | 1.239 | 63.7% | 61.5% | 63.7% | 61.9% |
+| 8 | 0.062 | 99.7% | 1.293 | 63.7% | 65.0% | 63.7% | 61.9% |
+| 9 | 0.031 | 100.0% | 1.329 | 62.5% | 62.1% | 62.5% | 61.7% |
+| 10 | 0.015 | 100.0% | 1.441 | 60.0% | 59.7% | 60.0% | 59.4% |
+
+### 4.3 Overall Comparison
+
+| Metric | MaxPool | AvgPool |
+|---|---:|---:|
+| Best Validation Accuracy | 62.5% (Epoch 10) | 63.7% (Epoch 7) |
+| Best Macro Precision | 67.0% (Epoch 5) | 70.7% (Epoch 4) |
+| Best Macro Recall | 62.5% (Epoch 10) | 63.7% (Epoch 7) |
+| Best Macro F1 | 62.8% (Epoch 10) | 61.9% (Epoch 7) |
+| Lowest Validation Loss | 1.118 (Epoch 6) | 1.077 (Epoch 6) |
+
+### 4.4 Comparison and Discussion
+
+The results show that the overall performance of MaxPool and AvgPool is relatively similar.
+
+- AvgPool achieved slightly higher validation accuracy (63.7% vs. 62.5%) and a lower validation loss (1.077 vs. 1.118).
+- AvgPool achieved a higher maximum macro precision (70.7%), but this result occurred at Epoch 4 and was not maintained in later epochs.
+- MaxPool achieved a higher best macro F1-score (62.8% vs. 61.9%).
+
+Both models showed signs of overfitting, as training accuracy continued to increase while validation performance fluctuated or decreased.
+
+**Conclusion:** Neither pooling method showed a clear overall advantage. MaxPool performed slightly better in terms of its best macro F1-score, while AvgPool achieved slightly better validation accuracy and loss. Therefore, the difference between the two methods was limited, and no decisive winner can be identified.
