@@ -746,3 +746,108 @@ The purpose is to investigate whether balanced batch composition improves classi
 
 Validation performance will be used to compare the two approaches, while the test set will remain untouched for final evaluation.
 
+
+
+
+## Training Budget and Sampling Comparison
+
+Both experiments use the same simulated imbalanced training dataset containing 180 images.
+
+### Standard Batches
+- Batch size: 32
+- Number of batches per epoch: 6
+- The first 5 batches contain 32 images each.
+- The last batch contains 20 images.
+- Total image presentations per epoch: 180.
+
+### Balanced Batches
+- Batch size: 32
+- Number of batches per epoch: 6
+- Each batch contains 4 images from each of the 8 classes.
+- Sampling with replacement is allowed, as specified in the project.
+- Total image presentations per epoch: 192.
+
+### Training Budget and Fairness
+
+Both experiments use:
+- The same number of epochs (10).
+- The same number of batches per epoch (6).
+- The same number of optimizer steps per epoch.
+- The same model architecture, optimizer, learning rate, and validation set.
+
+The number of image presentations is not identical: Standard Batches process 180 images per epoch, while Balanced Batches process 192 samples. This difference is a consequence of maintaining full, class-balanced batches.
+
+The comparison therefore keeps the number of optimizer updates equal while acknowledging the difference in the number of processed samples.
+
+Validation and test sets remain unchanged. Model performance is compared using validation accuracy, macro-F1, and per-class recall.
+
+
+
+
+
+
+
+
+
+
+## BalancedBatchSampler Implementation
+
+We implemented a custom `BalancedBatchSampler` by inheriting from PyTorch's `Sampler` class.
+
+The goal is to create balanced batches from the same simulated imbalanced training dataset containing 180 images.
+
+Since there are 8 classes and the batch size is 32, the sampler selects 4 images from each class in every batch.
+
+### Implementation
+
+```python
+class BalancedBatchSampler(Sampler):
+
+    def __init__(self, selected_indices, samples_per_class, num_batches):
+        self.selected_indices = selected_indices
+        self.samples_per_class = samples_per_class
+        self.num_batches = num_batches
+
+    def __iter__(self):
+        for _ in range(self.num_batches):
+            batch_indices = []
+
+            for indices in self.selected_indices.values():
+                each_class = random.sample(indices, k=self.samples_per_class)
+                batch_indices.extend(each_class)
+
+            random.shuffle(batch_indices)
+            yield batch_indices
+
+    def __len__(self):
+        return self.num_batches
+```
+
+### How It Works
+
+- `__init__` stores the selected image indices, the number of images per class, and the number of batches.
+- `__iter__` creates each batch by randomly selecting 4 images from every class.
+- `extend()` adds the selected indices to the batch.
+- `random.shuffle()` mixes the order of images.
+- `yield` delivers batches one at a time.
+- `__len__` returns the total number of batches.
+
+We use `train_dataset` in the DataLoader because our sampler generates original dataset indices, not Subset indices. Only the 180 selected images are used because the sampler selects indices from `selected_indices`.
+
+### DataLoader
+
+```python
+balanced_batch_sampler = BalancedBatchSampler(
+    selected_indices=selected_indices,
+    samples_per_class=4,
+    num_batches=len(imbalanced_train_loader)
+)
+
+balanced_train_loader = DataLoader(
+    train_dataset,
+    batch_sampler=balanced_batch_sampler
+)
+```
+
+We do not pass `batch_size` or `shuffle` separately because we use `batch_sampler`.
+
