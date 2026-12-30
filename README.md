@@ -678,3 +678,71 @@ In Epoch 10, the scheduler model achieved slightly better validation accuracy (6
 **Conclusion:** The learning rate scheduler provided a small improvement in the final epoch, suggesting that reducing the learning rate helped the model achieve slightly better validation performance.
 
 
+
+
+
+
+
+
+## Standard Batches vs Balanced Batches
+
+### 1. Simulating Class Imbalance
+
+To investigate the effect of batch composition on model training, a simulated imbalanced training dataset was created using the cleaned training split.
+
+First, the original training dataset was divided into training and validation sets using a stratified 80/20 split with a fixed random seed (`SEED = 42`). This resulted in:
+
+- Training set: 320 images
+- Validation set: 80 images
+
+Only the training split was used to create the simulated imbalance. The validation and test sets remained unchanged.
+
+A fixed number of samples was randomly selected from each training class:
+
+| Class | Original samples | Selected samples |
+|---|---:|---:|
+| ambulance | 40 | 40 |
+| autobus | 40 | 35 |
+| kamyun | 40 | 30 |
+| kamyunet | 40 | 25 |
+| minibus | 40 | 20 |
+| savari | 40 | 15 |
+| taxi | 40 | 10 |
+| vanet | 40 | 5 |
+| **Total** | **320** | **180** |
+
+The selection was performed using `random.sample()` with a fixed seed to ensure reproducibility.
+
+**Note:** The assignment requires simulating class imbalance using a fixed seed but does not prescribe exact sample counts. The distribution above was selected as the experimental design for this comparison.
+
+### 2. Standard Batches
+
+The first experiment uses the simulated imbalanced training dataset with a standard PyTorch DataLoader.
+
+Configuration:
+
+- Batch size: 32
+- Shuffle: True
+- Sampling method: Standard random shuffling
+- Number of training images: 180
+
+With standard shuffling, images are randomly ordered before each epoch. However, the number of examples from each class within a batch is not guaranteed to be equal.
+
+### 3. Comparison with Balanced Batches
+
+The second experiment will use a `BalancedBatchSampler` on the same simulated imbalanced training dataset.
+
+For a batch size of 32 and 8 classes, each batch will contain exactly 4 examples from each class.
+
+Both experiments will use the same:
+
+- Simulated imbalanced training dataset
+- Validation set
+- Model architecture
+- Optimizer and learning rate
+- Training budget (number of epochs)
+
+The purpose is to investigate whether balanced batch composition improves classification performance compared with standard random shuffling.
+
+Validation performance will be used to compare the two approaches, while the test set will remain untouched for final evaluation.
+
