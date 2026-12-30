@@ -637,3 +637,44 @@ Both experiments used AdamW with identical model architecture, seed, data split,
 The two experiments produced nearly identical results. Weight Decay with `1e-4` did not lead to a noticeable improvement in validation performance compared with `weight_decay=0`.
 
 The best validation accuracy and macro F1 remained 62.5% and 62.8%, respectively. Therefore, this Weight Decay value had a negligible effect on the model's performance in this experiment.
+
+
+
+## 6. Learning Rate Comparison: Fixed LR vs. ReduceLROnPlateau
+
+The baseline model with a fixed learning rate was compared with a model using `ReduceLROnPlateau`. Both experiments used the same Adam optimizer, initial learning rate (0.001), model architecture, seed, data split, and training settings.
+
+### Results
+
+| Epoch | Fixed Val Loss | Scheduler Val Loss | Fixed Val Acc | Scheduler Val Acc | Scheduler LR |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 2.120 | 2.120 | 11.2% | 11.2% | 0.001 |
+| 2 | 1.757 | 1.757 | 35.0% | 35.0% | 0.001 |
+| 3 | 1.443 | 1.443 | 46.2% | 46.2% | 0.001 |
+| 4 | 1.379 | 1.379 | 55.0% | 55.0% | 0.001 |
+| 5 | 1.190 | 1.190 | 58.8% | 58.8% | 0.001 |
+| 6 | 1.118 | 1.118 | 61.3% | 61.3% | 0.001 |
+| 7 | 1.192 | 1.192 | 60.0% | 60.0% | 0.001 |
+| 8 | 1.190 | 1.190 | 60.0% | 60.0% | 0.001 |
+| 9 | 1.269 | 1.269 | 60.0% | 60.0% | 0.001 |
+| 10 | 1.286 | 1.268 | 62.5% | 63.7% | 0.0005 |
+
+### Best Results
+
+| Metric | Fixed LR | Scheduler |
+|---|---:|---:|
+| Best Validation Accuracy | 62.5% | 63.7% |
+| Best Macro Precision | 67.0% | 67.0% |
+| Best Macro Recall | 62.5% | 63.7% |
+| Best Macro F1 | 62.8% | 64.1% |
+| Lowest Validation Loss | 1.118 | 1.118 |
+
+### Discussion and Conclusion
+
+The two models produced identical results during the first nine epochs. After validation loss stopped improving, ReduceLROnPlateau reduced the learning rate from 0.001 to 0.0005.
+
+In Epoch 10, the scheduler model achieved slightly better validation accuracy (63.7% vs. 62.5%) and macro F1 (64.1% vs. 62.8%).
+
+**Conclusion:** The learning rate scheduler provided a small improvement in the final epoch, suggesting that reducing the learning rate helped the model achieve slightly better validation performance.
+
+
