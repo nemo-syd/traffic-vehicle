@@ -3,7 +3,7 @@ import torch.nn as nn
 import torch.optim as optim
 
 from model import SimpleCNN
-from data_loader import imbalanced_train_loader, val_loader, device
+from data_loader import  balanced_train_loader, val_loader, device
 import copy
 from sklearn.metrics import precision_score, recall_score, f1_score
 
@@ -110,7 +110,7 @@ for epoch in range(EPOCHS):
 
     train_loss, train_accuracy, train_precision, train_recall, train_f1 = run_epoch(
         model,
-        imbalanced_train_loader,
+        balanced_train_loader,
         criterion,
         device,
         optimizer
@@ -154,4 +154,4 @@ for epoch in range(EPOCHS):
 model.load_state_dict(best_model_state) #At the end of the training, this line loads the best saved weights back into the model.
 
 
-torch.save(best_model_state, "best_checkpoint_standard.pth")  #Save the best checkpoint by a validation metric.
+torch.save(best_model_state, "best_checkpoint_balancebatch.pth")  #Save the best checkpoint by a validation metric.

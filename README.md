@@ -851,3 +851,41 @@ balanced_train_loader = DataLoader(
 
 We do not pass `batch_size` or `shuffle` separately because we use `batch_sampler`.
 
+
+
+
+
+
+
+### Analysis
+
+Balanced Batches showed a slight improvement over Standard Batches in validation performance, especially in macro-F1 and precision.
+
+However, the improvement was limited. One possible reason is the small number of available images in some classes. For example, the Vanet class contains only 5 training images in the simulated imbalanced dataset. As a result, the same images may be sampled repeatedly across different batches.
+
+Repeated exposure to a small number of images may cause the model to memorize specific visual patterns instead of learning more general features. This can contribute to overfitting.
+
+Data augmentation could potentially help address this limitation by introducing visual variations of the available images. However, it does not create new independent training examples.
+
+### Best Results
+
+| Metric | Standard Batches | Balanced Batches |
+|---|---:|---:|
+| Best Validation Accuracy | 47.5% | 48.8% |
+| Best Macro-F1 | 44.7% | 45.3% |
+| Best Precision | 46.4% | 55.5% |
+| Best Recall | 47.5% | 48.8% |
+| Lowest Validation Loss | 1.741 | 1.643 |
+
+### Comparison
+
+| Metric | Improvement with Balanced Batches |
+|---|---:|
+| Validation Accuracy | +1.3 percentage points |
+| Macro-F1 | +0.6 percentage points |
+| Precision | +9.1 percentage points |
+| Recall | +1.3 percentage points |
+| Validation Loss | -0.098 |
+
+Overall, Balanced Batches achieved slightly better validation results, but the improvement was not substantial. The results suggest that balanced sampling helps reduce the effect of class imbalance, while the limited diversity of training images remains a possible challenge.
+
