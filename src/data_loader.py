@@ -3,9 +3,8 @@ import random
 
 import torch
 import torch.optim as optim
-from torch.utils.data import DataLoader
-from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, Subset
+from torchvision import datasets, transforms
 
 from pathlib import Path
 from sklearn.model_selection import train_test_split
@@ -80,7 +79,67 @@ train_indices, val_indices = train_test_split(
     stratify=labels    #This means that, in addition to being random, it attempts to preserve the class proportions in the training and validation sets.
 )
 
+train_labels = []
 
+for index in train_indices:
+    label = train_dataset.targets[index]
+    train_labels.append(label)            #Here, we determine the class label of the image based on its index.
+
+
+
+class_indices = {}     #We create an empty dictionary to store the indices of the images for each class separately.
+for name, idx in train_dataset.class_to_idx.items():
+    indix = []
+    for i,andis in enumerate(train_indices):
+        if train_labels[i]==idx:
+            indix.append(andis)
+
+    class_indices[name] = indix
+
+
+for name, indices in class_indices.items():
+    print(name, len(indices))
+
+sample_per_class = {}
+
+k = [40, 35, 30, 25, 20, 15, 10, 5]
+
+for name, number in zip(train_dataset.classes, k):
+    sample_per_class[name] = number
+
+
+
+
+
+selected_indices = {}
+
+for name, indices in class_indices.items():
+    number = sample_per_class[name]
+    selected = random.sample(indices, number)
+    selected_indices[name] = selected
+
+imbalanced_indices = []
+
+for indices in selected_indices.values():
+    imbalanced_indices.extend(indices)
+
+imbalanced_train_subset = Subset(train_dataset, imbalanced_indices)#Subset creates a new dataset of selected images, without deleting or modifying the images in the original dataset.
+imbalanced_labels = []
+
+for index in imbalanced_indices:
+    label = train_dataset.targets[index]
+    imbalanced_labels.append(label)         #This section is to ensure that the selections are correct.
+
+for name, idx in train_dataset.class_to_idx.items():
+    count = imbalanced_labels.count(idx)
+    print(f"{name}: {count}")
+
+
+imbalanced_train_loader = DataLoader(
+    imbalanced_train_subset,
+    batch_size=32,
+    shuffle=True
+)
 # Create Train and Validation datasets
 
 train_subset = Subset(train_dataset, train_indices) # from train_dataset return indoces and put in trainsubset
@@ -142,3 +201,4 @@ print("Labels shape:", labels.shape)
 
 print("First 10 labels:", labels[:10])
 print("Class mapping:", train_dataset.class_to_idx)
+
