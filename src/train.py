@@ -3,7 +3,7 @@ import torch.nn as nn
 import torch.optim as optim
 
 from model import SimpleCNN
-from data_loader import train_loader, val_loader, device
+from data_loader import imbalanced_train_loader, val_loader, device
 import copy
 from sklearn.metrics import precision_score, recall_score, f1_score
 
@@ -85,12 +85,7 @@ optimizer = optim.Adam(model.parameters(), lr=0.001) #This parameter helps preve
 
 
 
-scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-optimizer,
-mode = "min",
-factor=0.5,
-patience=2
-)
+
 # Number of epochs
 EPOCHS = 10
 
@@ -103,9 +98,8 @@ history = {
     "val_accuracy": [],
     "val_precision": [],
     "val_recall": [],
-    "val_f1": [],
-    "learning_rate": []
-}
+    "val_f1": []
+    }
 
 best_val_accuracy = -1.0    # why do we start at -1? because accuracy always between 0 and 1 so first result obvisoly better than -1
 
@@ -116,7 +110,7 @@ for epoch in range(EPOCHS):
 
     train_loss, train_accuracy, train_precision, train_recall, train_f1 = run_epoch(
         model,
-        train_loader,
+        imbalanced_train_loader,
         criterion,
         device,
         optimizer
@@ -127,14 +121,7 @@ for epoch in range(EPOCHS):
         criterion,
         device
         )
-    # 1. Get the learning rate used in this epoch
-    current_lr = optimizer.param_groups[0]["lr"]
 
-    # 2. Save it in history
-    history["learning_rate"].append(current_lr)
-
-    # 3. Let scheduler decide whether to change LR
-    scheduler.step(val_loss)    
     
     
     
@@ -160,11 +147,11 @@ for epoch in range(EPOCHS):
         f"Val F1: {val_f1:.1%} | "
         f"Val Precision: {val_precision:.1%} | "
         f"Val Recall: {val_recall:.1%} | "
-        f"lr {current_lr:.5f}"
+       
     )
 
 
 model.load_state_dict(best_model_state) #At the end of the training, this line loads the best saved weights back into the model.
 
 
-torch.save(best_model_state, "best_chechpoints_lr.pth")  #Save the best checkpoint by a validation metric.
+torch.save(best_model_state, "best_checkpoint_standard.pth")  #Save the best checkpoint by a validation metric.
